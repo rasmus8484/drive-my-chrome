@@ -39,6 +39,37 @@ like "use my browser session to open <site> and check X", or type `/drive-my-chr
 The debug Chrome has its own profile (`chrome-debug-profile` in your home folder), so it runs next to your normal
 Chrome and keeps its logins between launches.
 
+## Codex (untested)
+
+The skill is written for Claude Code, but Codex uses the same `SKILL.md` format and also supports MCP servers, so it
+should work there too. These steps follow Codex's docs and have not been tried:
+
+1. Clone the repo into Codex's skills folder:
+
+   ```
+   git clone https://github.com/rasmus8484/drive-my-chrome "$HOME/.agents/skills/drive-my-chrome"
+   ```
+
+2. Register the MCP server:
+
+   ```
+   codex mcp add chrome-attached -- npx -y chrome-devtools-mcp@1.1.1 --browserUrl http://127.0.0.1:9222
+   ```
+
+3. Start the debug Chrome yourself, in a normal PowerShell window. Codex's Windows sandbox may block the launcher or
+   close Chrome again when the command ends:
+
+   ```
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$HOME/.agents/skills/drive-my-chrome/scripts/start-debug-chrome.ps1"
+   ```
+
+4. Start Codex, then type `$` and pick `drive-my-chrome`, or find it with `/skills`. Codex may not pick it by itself.
+
+`SKILL.md` mentions a few things that only exist in Claude Code: `ToolSearch`, `claude mcp list` and the
+`~/.claude/skills` path. In Codex, skip `ToolSearch`, use `codex mcp list`, and use the `~/.agents/skills` path.
+
+To remove it: `codex mcp remove chrome-attached`, then delete `~/.agents/skills/drive-my-chrome`.
+
 ## Security
 
 While the debug Chrome is open, any program on your computer that can reach `127.0.0.1:9222` can control it without a
